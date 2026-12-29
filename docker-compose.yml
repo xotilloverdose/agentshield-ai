@@ -1,0 +1,25 @@
+services:
+  agentshield-api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - AGENTSHIELD_DB_PATH=/data/agentshield_forensics.db
+    volumes:
+      - agentshield_data:/data
+    command: uvicorn agentshield.api:app --host 0.0.0.0 --port 8000
+
+  agentshield-dashboard:
+    build: .
+    ports:
+      - "8501:8501"
+    environment:
+      - AGENTSHIELD_DB_PATH=/data/agentshield_forensics.db
+    volumes:
+      - agentshield_data:/data
+    depends_on:
+      - agentshield-api
+    command: streamlit run dashboard/app.py --server.address 0.0.0.0 --server.port 8501
+
+volumes:
+  agentshield_data:
